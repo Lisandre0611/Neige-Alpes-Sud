@@ -1,5 +1,6 @@
 // Neige Sud : alertes automatiques
-// Lancé par GitHub Actions 3 fois par jour. Lit les prévisions Open-Meteo,
+// Lancé par GitHub Actions 3 fois par jour. Les 3 niveaux d'alerte couvrent les 10 stations,
+// Pra Loup, Auron et Serre Chevalier toujours en tête de liste. Lit les prévisions Open-Meteo,
 // applique les mêmes scores que l'appli et envoie une notification ntfy sur l'iPhone.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
@@ -7,10 +8,10 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 const REGLAGES = {
   appli: 'https://lisandre0611.github.io/Neige-Alpes-Sud/',
   joursAVenir: 4,              // horizon surveillé (au-delà, la prévision de neige est trop incertaine)
-  neigeMin: 10,                // cm attendus sur 3 jours pour l'alerte « il va neiger » (stations prioritaires)
-  scoreBon: 80,                // score /100 pour « c'est le moment d'y aller » (stations prioritaires)…
+  neigeMin: 10,                // cm attendus sur 3 jours pour l'alerte « il va neiger »
+  scoreBon: 80,                // score /100 pour « c'est le moment d'y aller »…
   fraisMin: 10,                // …avec au moins autant de cm de neige fraîche sur 3 jours
-  scoreExceptionnel: 90,       // score /100 pour « conditions exceptionnelles » (toutes les stations)
+  scoreExceptionnel: 90,       // score /100 pour « conditions exceptionnelles »
   poudreuseExceptionnelle: 40, // cm tombés sur 2 jours, suivis d'un grand beau, froid et sans vent
 };
 
@@ -145,7 +146,7 @@ async function main() {
 
   for (const { st, j, e } of res) {
     const fut = j.filter(utile);
-    // 1. Conditions exceptionnelles : toutes les stations
+    // 1. Conditions exceptionnelles
     for (const d of fut) {
       const poudre = d.f48 >= REGLAGES.poudreuseExceptionnelle && (d.sun ?? 0) >= 6 && (d.gust ?? 0) < 45 && d.tmax <= 1;
       if (!(poudre || d.freeride >= REGLAGES.scoreExceptionnel || d.piste >= REGLAGES.scoreExceptionnel + 2)) continue;
@@ -156,8 +157,7 @@ async function main() {
       exc.push({ k, txt: st.n + ', ' + jour(d.date) + ' : ' + notes(d) + ' /100. ' + resume(d) + (confirme ? '' : ' (le modèle ECMWF en annonce moins : à confirmer)') });
       marquer(k);
     }
-    if (!st.prio) continue;
-    // 2. C'est le moment d'y aller : meilleur jour à venir des stations prioritaires
+    // 2. C'est le moment d'y aller : meilleur jour à venir de chaque station
     const top = fut.filter(d => d.f72 >= REGLAGES.fraisMin).reduce((a, c) => !a || c.best > a.best ? c : a, null);
     if (top && top.best >= REGLAGES.scoreBon && top.f72 >= REGLAGES.fraisMin && !exc.some(x => x.k === 'exc:' + st.id + ':' + top.date) && !('exc:' + st.id + ':' + top.date in etat.envoyees)) {
       const k = 'bon:' + st.id + ':' + top.date;

@@ -1,0 +1,33 @@
+name: Alertes neige
+on:
+  schedule:
+    - cron: '0 5,11,17 * * *'
+  workflow_dispatch:
+    inputs:
+      test:
+        description: 'Envoyer une notification de test'
+        type: boolean
+        default: true
+permissions:
+  contents: write
+  actions: write
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Analyser les prévisions
+        run: node alertes.mjs
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TEST: ${{ inputs.test }}
+      - name: Mémoriser les alertes envoyées
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A alertes-etat.json 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "Alertes envoyées" && git push)
+      - name: Garder les alertes actives
+        run: gh workflow enable alertes.yml || true
+        env:
+          GH_TOKEN: ${{ github.token }}

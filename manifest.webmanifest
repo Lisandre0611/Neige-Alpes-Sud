@@ -1,0 +1,17 @@
+{
+  "name": "Neige Alpes du Sud",
+  "short_name": "Neige Sud",
+  "description": "Conditions de ski en direct : Pra Loup, Auron, Serre Chevalier et les Alpes du Sud.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f2742",
+  "theme_color": "#0f2742",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

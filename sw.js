@@ -1,5 +1,5 @@
 // Neige Sud : cache de l'appli et des dernières prévisions pour l'usage hors réseau
-const SHELL = 'neige-shell-v1';
+const SHELL = 'neige-shell-v2';
 const DATA = 'neige-data-v1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
